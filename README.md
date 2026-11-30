@@ -77,18 +77,48 @@ npm start
 ```
 
 ### 5. Run with Docker
-```bash
-docker compose up --build
-```
-Or build and run directly:
-```bash
-docker build -t safedecision .
-docker run --rm -p 3001:3001 -e GEMINI_API_KEY=your_key_optional safedecision
-```
-Then open `http://localhost:3001`.
+
+#### Prerequisites
+- Docker Engine / Docker Desktop (with Docker Compose v2)
+
+#### Option A: Using Docker Compose (Recommended)
+1. *(Optional)* Copy `.env.example` to `.env` and add `GEMINI_API_KEY` if you want live Gemini NLU and audio transcription. Without `.env`, the container still runs cleanly in offline mode:
+   ```bash
+   cp .env.example .env
+   ```
+2. Build and start the container:
+   ```bash
+   docker compose up --build
+   ```
+   To run in the background, view logs, or stop:
+   ```bash
+   docker compose up -d --build
+   docker compose logs -f
+   docker compose down
+   ```
+
+#### Option B: Using Docker CLI Directly
+1. Build the multi-stage production image:
+   ```bash
+   docker build -t safedecision .
+   ```
+2. Run in offline mode (no external API keys required):
+   ```bash
+   docker run --rm -p 3001:3001 safedecision
+   ```
+   Or pass your `.env` file / Gemini key:
+   ```bash
+   docker run --rm -p 3001:3001 --env-file .env safedecision
+   ```
+
+#### Verify Container Endpoints
+- App UI: `http://localhost:3001`
+- Healthcheck: `http://localhost:3001/api/health`
+- Text NLU: `POST http://localhost:3001/api/nlu/analyze`
+- Voice Note Audio NLU: `POST http://localhost:3001/api/nlu/analyze-audio`
 
 ### 6. Deploy to Vercel
-Vercel serverless endpoints are configured in `api/health.ts`, `api/nlu/analyze.ts`, and `vercel.json`:
+Vercel serverless endpoints are configured in `api/health.ts`, `api/nlu/analyze.ts`, `api/nlu/analyze-audio.ts`, and `vercel.json`:
 ```bash
 vercel deploy --prod --yes
 ```
