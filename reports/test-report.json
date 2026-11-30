@@ -1,0 +1,170 @@
+{
+  "generatedAt": "2026-11-30T17:44:07.587Z",
+  "environment": {
+    "nodeVersion": "v24.19.0",
+    "platform": "win32 10.0.26300 (x64)",
+    "cwd": "D:\\sD"
+  },
+  "pipelineChecks": {
+    "dependencyCheck": {
+      "exitCode": 0,
+      "summary": "npm install reported 0 vulnerabilities; npm ls verified dependency tree; npm audit returned ENOTFOUND offline."
+    },
+    "typecheck": {
+      "exitCode": 0,
+      "summary": "tsc -b --noEmit && tsc -p tsconfig.server.json --noEmit passed with 0 errors"
+    },
+    "lint": {
+      "exitCode": 0,
+      "summary": "eslint . passed with 0 errors and 0 warnings"
+    },
+    "build": {
+      "exitCode": 0,
+      "summary": "tsc -b && vite build && tsc -p tsconfig.server.json succeeded (dist/ + dist-server/)"
+    }
+  },
+  "vitest": {
+    "executed": true,
+    "totals": {
+      "total": 31,
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0
+    },
+    "suites": [
+      {
+        "file": "tests\\characterization\\characterization.test.ts",
+        "status": "passed",
+        "total": 13,
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "tests\\integration\\appFlows.test.tsx",
+        "status": "passed",
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "tests\\unit\\nluAndBackend.test.ts",
+        "status": "passed",
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "tests\\unit\\riskEngine.test.ts",
+        "status": "passed",
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "tests\\unit\\speechService.test.ts",
+        "status": "passed",
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "failures": []
+  },
+  "coverage": {
+    "lines": {
+      "total": 863,
+      "covered": 709,
+      "skipped": 0,
+      "pct": 82.15
+    },
+    "statements": {
+      "total": 916,
+      "covered": 733,
+      "skipped": 0,
+      "pct": 80.02
+    },
+    "functions": {
+      "total": 204,
+      "covered": 131,
+      "skipped": 0,
+      "pct": 64.21
+    },
+    "branches": {
+      "total": 893,
+      "covered": 643,
+      "skipped": 0,
+      "pct": 72
+    },
+    "branchesTrue": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "playwright": {
+    "executed": true,
+    "totals": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "cases": [
+      {
+        "title": "safedecision.spec.ts > SafeDecision End-to-End User Journeys > Full Voice-First Journey: Hinglish Speech -> Edit -> Clarify -> Confirm -> Risk -> Trusted Contact Reject -> Reload Persistence + Accessibility",
+        "project": "chromium",
+        "status": "passed",
+        "durationMs": 2106,
+        "error": ""
+      },
+      {
+        "title": "safedecision.spec.ts > SafeDecision End-to-End User Journeys > Full Voice-First Journey: Hinglish Speech -> Edit -> Clarify -> Confirm -> Risk -> Trusted Contact Reject -> Reload Persistence + Accessibility",
+        "project": "mobile",
+        "status": "passed",
+        "durationMs": 2151,
+        "error": ""
+      },
+      {
+        "title": "safedecision.spec.ts > SafeDecision End-to-End User Journeys > Low-risk English flow & Prompt-Injection Bypass Rejection",
+        "project": "chromium",
+        "status": "passed",
+        "durationMs": 914,
+        "error": ""
+      },
+      {
+        "title": "safedecision.spec.ts > SafeDecision End-to-End User Journeys > Low-risk English flow & Prompt-Injection Bypass Rejection",
+        "project": "mobile",
+        "status": "passed",
+        "durationMs": 973,
+        "error": ""
+      },
+      {
+        "title": "safedecision.spec.ts > SafeDecision End-to-End User Journeys > Emergency Preconfigured Hospital Pathway & Family Limits Settings",
+        "project": "chromium",
+        "status": "passed",
+        "durationMs": 1371,
+        "error": ""
+      },
+      {
+        "title": "safedecision.spec.ts > SafeDecision End-to-End User Journeys > Emergency Preconfigured Hospital Pathway & Family Limits Settings",
+        "project": "mobile",
+        "status": "passed",
+        "durationMs": 1498,
+        "error": ""
+      }
+    ],
+    "failures": []
+  },
+  "overallTotals": {
+    "total": 37,
+    "passed": 37,
+    "failed": 0,
+    "skipped": 0
+  }
+}

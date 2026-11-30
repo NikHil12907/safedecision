@@ -1,0 +1,18 @@
+{
+  "dependencyCheck": {
+    "exitCode": 0,
+    "summary": "npm install reported 0 vulnerabilities; npm ls verified dependency tree; npm audit returned ENOTFOUND offline."
+  },
+  "typecheck": {
+    "exitCode": 0,
+    "summary": "tsc -b --noEmit && tsc -p tsconfig.server.json --noEmit passed with 0 errors"
+  },
+  "lint": {
+    "exitCode": 0,
+    "summary": "eslint . passed with 0 errors and 0 warnings"
+  },
+  "build": {
+    "exitCode": 0,
+    "summary": "tsc -b && vite build && tsc -p tsconfig.server.json succeeded (dist/ + dist-server/)"
+  }
+}
