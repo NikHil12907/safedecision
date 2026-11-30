@@ -1,4 +1,4 @@
-import type { LanguageMode } from '../../shared/types.js';
+import type { UiLanguage } from '../../shared/types.js';
 
 export interface UiStrings {
   appName: string;
@@ -75,7 +75,7 @@ export interface UiStrings {
   };
 }
 
-export const UI_STRINGS: Record<LanguageMode, UiStrings> = {
+export const UI_STRINGS: Record<UiLanguage, UiStrings> = {
   en: {
     appName: 'SafeDecision',
     tagline: 'Voice-First Financial Safety for Indian Families',
@@ -228,84 +228,6 @@ export const UI_STRINGS: Record<LanguageMode, UiStrings> = {
       addContactTitle: 'नया संपर्क या अस्पताल जोड़ें',
       resetDefaults: 'डिफ़ॉल्ट रीसेट करें',
       saveLimits: 'सीमाएं सहेजें',
-    },
-  },
-  hinglish: {
-    appName: 'SafeDecision',
-    tagline: 'Indian Families ke liye Voice-First Financial Safety Assistant',
-    simulationBanner:
-      'SIMULATION PROTOTYPE — Koi real bank account, UPI ya asli paisa transfer connected nahi hai.',
-    tabs: {
-      assistant: 'Check Payment',
-      trusted: 'Trusted Contact',
-      activity: 'Activity',
-      settings: 'Family & Limits',
-    },
-    voice: {
-      speakNow: 'Mic Dabayein aur Bolein',
-      listening: 'Sun rahe hain… Rokne ke liye tap karein',
-      stopListening: 'Stop Listening',
-      voiceReadAloudOn: 'Voice Reply On',
-      voiceReadAloudOff: 'Voice Muted',
-      replayVoice: 'Dobara Sunein',
-      transcriptLabel: 'Aapne jo kaha (check se pehle edit kar sakte hain)',
-      transcriptPlaceholder:
-        'Yahan bolein ya type karein, jaise: "Mere cousin ka accident ho gaya hai. Hospital mein ₹80,000 bhejne hain."',
-      checkSafetyBtn: 'Payment Safety Check Karein',
-      checkingBtn: 'Check ho raha hai…',
-      clearBtn: 'Clear',
-      samplesLabel: 'Sample try karein:',
-    },
-    stages: {
-      clarifyTitle: 'Ek Chhoti Clarification Chahiye',
-      submitClarification: 'Update Karein & Aage Badhein',
-      confirmTitle: 'Details Confirm Karein',
-      confirmSubtitle:
-        'Final risk decision se pehle check kar lein ki amount aur recipient sahi hain.',
-      amountLabel: 'Amount (₹ Rupees)',
-      recipientLabel: 'Recipient / Hospital',
-      purposeLabel: 'Purpose / Kaaran',
-      urgencyLabel: 'Urgency',
-      confirmAndAssess: 'Confirm & Safety Check Karein',
-      editTranscript: 'Transcript Edit Karein',
-      riskTitle: 'Safety Assessment Result',
-      rulesHeading: 'Yeh Flag Kyun Hua',
-      nextStepsHeading: 'Agla Sahi Kadam',
-      cumulative24h: 'Pichle 24 Ghante ki Activity',
-      simulateSafePay: 'Simulated Payment Complete Karein',
-      sendToTrustedContact: 'Trusted Contact ko Verify karne Bhejein',
-      cancelStaySafe: 'Cancel Karein & Safe Rahein',
-      startNewCheck: 'Naya Request Check Karein',
-      hospitalChecklistTitle: 'Emergency Hospital Verification Checklist (Simulated)',
-    },
-    trusted: {
-      title: 'Trusted Contact Verification Desk',
-      subtitle:
-        'Family approver screen. Risky ya bade amount ke requests ko independent verify karein.',
-      pendingEmpty: 'Abhi koi pending verification request nahi hai.',
-      approveBtn: 'Approve Karein (Simulated)',
-      rejectBtn: 'Reject / Block Karein (Simulated)',
-      notePlaceholder: 'Verification note likhein (e.g., Cousin aur hospital se call par confirm kiya)',
-      reviewerLabel: 'Reviewing as Trusted Contact',
-      historyHeading: 'Reviewed Requests',
-    },
-    activity: {
-      title: 'Persistent Activity History',
-      subtitle: 'Saare safety checks aur approvals browser refresh ke baad bhi saved rehte hain.',
-      empty: 'Abhi tak koi check record nahi hua hai.',
-      clearBtn: 'History Reset Karein',
-      dailyTotal: '24h Total (Simulated)',
-      pendingCount: 'Pending Verification',
-      blockedCount: 'Blocked / Rejected',
-    },
-    settings: {
-      title: 'Family Contacts, Hospitals & Safety Limits',
-      subtitle: 'Verified family members, emergency hospitals aur household limits manage karein.',
-      limitsTitle: 'Household Safety Rules (Deterministic Engine)',
-      contactsTitle: 'Verified Contacts & Preconfigured Hospitals',
-      addContactTitle: 'Naya Family Contact ya Hospital Add Karein',
-      resetDefaults: 'Reset Defaults',
-      saveLimits: 'Limits Save Karein',
     },
   },
 };

@@ -6,13 +6,14 @@ import type {
   HouseholdLimits,
   LanguageMode,
   SafeDecisionState,
+  UiLanguage,
 } from '../../../shared/types.js';
 
 export const STORAGE_KEY = 'safedecision_state_v1';
 
 export function getDefaultState(): SafeDecisionState {
   return {
-    language: 'hinglish',
+    language: 'en',
     contacts: DEFAULT_CONTACTS,
     limits: DEFAULT_HOUSEHOLD_LIMITS,
     activities: [],
@@ -29,10 +30,7 @@ export function loadStateFromStorage(storage: Storage = window.localStorage): Sa
     const parsed = JSON.parse(raw) as Partial<SafeDecisionState>;
     const defaults = getDefaultState();
     return {
-      language:
-        parsed.language === 'en' || parsed.language === 'hi' || parsed.language === 'hinglish'
-          ? parsed.language
-          : defaults.language,
+      language: parsed.language === 'en' || parsed.language === 'hi' ? parsed.language : defaults.language,
       contacts: Array.isArray(parsed.contacts) && parsed.contacts.length > 0
         ? parsed.contacts
         : defaults.contacts,
@@ -142,4 +140,4 @@ export function createOptionalCloudSync(): OptionalCloudSync {
   return new OptionalCloudSync(url, key);
 }
 
-export type { Contact, HouseholdLimits, LanguageMode, SafeDecisionState };
+export type { Contact, HouseholdLimits, LanguageMode, SafeDecisionState, UiLanguage };

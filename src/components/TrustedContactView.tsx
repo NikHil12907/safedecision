@@ -7,12 +7,12 @@ import {
   UserCheck,
   XCircle,
 } from 'lucide-react';
-import type { ActivityRecord, Contact, LanguageMode } from '../../shared/types.js';
+import type { ActivityRecord, Contact, UiLanguage } from '../../shared/types.js';
 import { UI_STRINGS } from '../i18n/strings.js';
 import { RiskBadge } from './RiskBadge.js';
 
 interface TrustedContactViewProps {
-  language: LanguageMode;
+  language: UiLanguage;
   activities: ActivityRecord[];
   contacts: Contact[];
   onApprove: (activityId: string, reviewerName: string, note: string) => void;

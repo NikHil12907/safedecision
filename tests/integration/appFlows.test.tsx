@@ -32,6 +32,16 @@ describe('SafeDecision Full End-to-End Component Integration', () => {
     const user = userEvent.setup();
     const { container, unmount } = render(<App />);
 
+    // Defaults to pure English UI with only English and Hindi toggles
+    expect(screen.getByRole('button', { name: /^English$/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.queryByRole('button', { name: /^Hinglish$/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^हिन्दी$/ }));
+    expect(screen.getByTestId('mic-button')).toHaveTextContent('दबाएं और अपनी बात बोलें');
+    await user.click(screen.getByRole('button', { name: /^English$/ }));
+
     // Accessibility check on initial landing screen
     const initialAxe = await axe(container);
     expect(initialAxe.violations).toHaveLength(0);

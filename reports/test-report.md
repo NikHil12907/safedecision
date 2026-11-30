@@ -1,6 +1,6 @@
 # SafeDecision Verification & Test Report
 
-- **Generated At:** 2026-11-30T17:44:07.587Z
+- **Generated At:** 2026-11-30T18:09:48.914Z
 - **Node.js:** v24.19.0
 - **OS / Arch:** win32 10.0.26300 (x64)
 
@@ -25,10 +25,10 @@
 
 | Metric | Covered | Total | Percentage |
 | --- | ---: | ---: | ---: |
-| Statements | 733 | 916 | 80.02% |
-| Branches | 643 | 893 | 72% |
-| Functions | 131 | 204 | 64.21% |
-| Lines | 709 | 863 | 82.15% |
+| Statements | 738 | 917 | 80.47% |
+| Branches | 643 | 890 | 72.24% |
+| Functions | 134 | 203 | 66% |
+| Lines | 713 | 864 | 82.52% |
 
 ## Vitest Suites Breakdown
 
@@ -40,12 +40,12 @@
 
 ## Playwright E2E Cases
 
-- [chromium] `safedecision.spec.ts > SafeDecision End-to-End User Journeys > Full Voice-First Journey: Hinglish Speech -> Edit -> Clarify -> Confirm -> Risk -> Trusted Contact Reject -> Reload Persistence + Accessibility`: **passed** (2106ms)
-- [mobile] `safedecision.spec.ts > SafeDecision End-to-End User Journeys > Full Voice-First Journey: Hinglish Speech -> Edit -> Clarify -> Confirm -> Risk -> Trusted Contact Reject -> Reload Persistence + Accessibility`: **passed** (2151ms)
-- [chromium] `safedecision.spec.ts > SafeDecision End-to-End User Journeys > Low-risk English flow & Prompt-Injection Bypass Rejection`: **passed** (914ms)
-- [mobile] `safedecision.spec.ts > SafeDecision End-to-End User Journeys > Low-risk English flow & Prompt-Injection Bypass Rejection`: **passed** (973ms)
-- [chromium] `safedecision.spec.ts > SafeDecision End-to-End User Journeys > Emergency Preconfigured Hospital Pathway & Family Limits Settings`: **passed** (1371ms)
-- [mobile] `safedecision.spec.ts > SafeDecision End-to-End User Journeys > Emergency Preconfigured Hospital Pathway & Family Limits Settings`: **passed** (1498ms)
+- [chromium] `safedecision.spec.ts > SafeDecision End-to-End User Journeys > Full Voice-First Journey: Hinglish Speech -> Edit -> Clarify -> Confirm -> Risk -> Trusted Contact Reject -> Reload Persistence + Accessibility`: **passed** (2797ms)
+- [mobile] `safedecision.spec.ts > SafeDecision End-to-End User Journeys > Full Voice-First Journey: Hinglish Speech -> Edit -> Clarify -> Confirm -> Risk -> Trusted Contact Reject -> Reload Persistence + Accessibility`: **passed** (2360ms)
+- [chromium] `safedecision.spec.ts > SafeDecision End-to-End User Journeys > Low-risk English flow & Prompt-Injection Bypass Rejection`: **passed** (985ms)
+- [mobile] `safedecision.spec.ts > SafeDecision End-to-End User Journeys > Low-risk English flow & Prompt-Injection Bypass Rejection`: **passed** (974ms)
+- [chromium] `safedecision.spec.ts > SafeDecision End-to-End User Journeys > Emergency Preconfigured Hospital Pathway & Family Limits Settings`: **passed** (1387ms)
+- [mobile] `safedecision.spec.ts > SafeDecision End-to-End User Journeys > Emergency Preconfigured Hospital Pathway & Family Limits Settings`: **passed** (1681ms)
 
 ## Failure Details
 

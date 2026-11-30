@@ -21,10 +21,10 @@ import type {
   Contact,
   HospitalVerificationChecklist,
   HouseholdLimits,
-  LanguageMode,
   NluExtraction,
   PurposeCategory,
   RiskAssessment,
+  UiLanguage,
   UrgencyLevel,
 } from '../../shared/types.js';
 import { UI_STRINGS } from '../i18n/strings.js';
@@ -45,7 +45,7 @@ import { RiskBadge } from './RiskBadge.js';
 type AssistantStage = 'input' | 'clarify' | 'confirm' | 'result';
 
 interface VoiceAssistantViewProps {
-  language: LanguageMode;
+  language: UiLanguage;
   ttsEnabled: boolean;
   onToggleTts: () => void;
   contacts: Contact[];
@@ -200,9 +200,7 @@ export function VoiceAssistantView({
         contactCheck.recipientStatus === 'ambiguous'
           ? language === 'hi'
             ? `एक से अधिक संपर्क मिले (${contactCheck.ambiguousContacts.map((c) => c.name).join(' या ')})। कृपया चुनें कि किसे पैसे भेजने हैं।`
-            : language === 'hinglish'
-              ? `Ek se zyada contacts mile (${contactCheck.ambiguousContacts.map((c) => c.name).join(' ya ')}). Kripya choose karein kisko bhejna hai.`
-              : `Multiple contacts match "${ext.recipientQuery}": ${contactCheck.ambiguousContacts.map((c) => c.name).join(' or ')}. Which one do you mean?`
+            : `Multiple contacts match "${ext.recipientQuery}": ${contactCheck.ambiguousContacts.map((c) => c.name).join(' or ')}. Which one do you mean?`
           : ext.clarificationQuestions[language];
       maybeSpeak(prompt);
     } else {
@@ -212,9 +210,7 @@ export function VoiceAssistantView({
       const msg =
         language === 'hi'
           ? `कृपया पुष्टि करें: ${amtStr}, प्राप्तकर्ता ${ext.recipientQuery}`
-          : language === 'hinglish'
-            ? `Kripya confirm karein: ${amtStr}, recipient ${ext.recipientQuery}`
-            : `Please confirm: ${amtStr} to ${ext.recipientQuery}.`;
+          : `Please confirm: ${amtStr} to ${ext.recipientQuery}.`;
       maybeSpeak(msg);
     }
   };
@@ -419,7 +415,9 @@ export function VoiceAssistantView({
               {t.tabs.assistant}
             </h2>
             <p className="mt-0.5 text-sm text-stone-600">
-              Speak in English, हिन्दी, or Hinglish before sending urgent money.
+              {language === 'hi'
+                ? 'तत्काल भुगतान भेजने से पहले हिन्दी या अंग्रेज़ी में बोलकर सुरक्षा जांच करें।'
+                : 'Speak in English or Hindi before sending an urgent payment.'}
             </p>
           </div>
           <button
@@ -576,10 +574,8 @@ export function VoiceAssistantView({
               <p className="mt-2 text-base font-medium text-amber-900">
                 {contactMatchForClarify?.recipientStatus === 'ambiguous'
                   ? language === 'hi'
-                    ? `एक से अधिक मिलते-जुलते संपर्क मिले। कृपया चुनें:`
-                    : language === 'hinglish'
-                      ? `Ek se zyada contacts match hue. Kripya sahi contact chunein:`
-                      : `Multiple contacts match "${extraction.recipientQuery}". Please select who you mean:`
+                    ? 'एक से अधिक मिलते-जुलते संपर्क मिले। कृपया चुनें:'
+                    : `Multiple contacts match "${extraction.recipientQuery}". Please select who you mean:`
                   : extraction.clarificationQuestions[language]}
               </p>
 

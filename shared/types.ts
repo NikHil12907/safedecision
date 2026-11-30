@@ -1,3 +1,4 @@
+export type UiLanguage = 'en' | 'hi';
 export type LanguageMode = 'en' | 'hi' | 'hinglish';
 
 export type ContactCategory =
@@ -183,7 +184,7 @@ export interface ActivityRecord {
 }
 
 export interface SafeDecisionState {
-  language: LanguageMode;
+  language: UiLanguage;
   contacts: Contact[];
   limits: HouseholdLimits;
   activities: ActivityRecord[];

@@ -4,12 +4,12 @@ import type {
   Contact,
   ContactCategory,
   HouseholdLimits,
-  LanguageMode,
+  UiLanguage,
 } from '../../shared/types.js';
 import { UI_STRINGS } from '../i18n/strings.js';
 
 interface SettingsViewProps {
-  language: LanguageMode;
+  language: UiLanguage;
   contacts: Contact[];
   limits: HouseholdLimits;
   onUpdateLimits: (next: HouseholdLimits) => void;

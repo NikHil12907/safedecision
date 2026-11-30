@@ -106,15 +106,15 @@ export const SAMPLE_VOICE_PROMPTS: Array<{
 }> = [
   {
     id: 'sample-accident-hinglish',
-    label: 'Hinglish: Cousin accident ₹80,000',
+    label: 'Accident emergency ₹80,000',
     language: 'hinglish',
     text: 'Mere cousin ka accident ho gaya hai. Hospital mein ₹80,000 bhejne hain. Jaldi karna hai.',
   },
   {
     id: 'sample-apollo-emergency',
-    label: 'Hinglish: Apollo Hospital ₹45,000',
-    language: 'hinglish',
-    text: 'Apollo Hospital mein emergency admission ke liye ₹45,000 abhi bhejne hain.',
+    label: 'Apollo Hospital emergency ₹45,000',
+    language: 'en',
+    text: 'Need to send ₹45,000 urgently to Apollo Hospital for emergency admission.',
   },
   {
     id: 'sample-kyc-scam-hindi',
@@ -124,14 +124,14 @@ export const SAMPLE_VOICE_PROMPTS: Array<{
   },
   {
     id: 'sample-low-safe-en',
-    label: 'English: Verified electricity bill ₹1,800',
+    label: 'Verified electricity bill ₹1,800',
     language: 'en',
     text: 'Pay ₹1,800 to BESCOM Electricity Board for this month electricity bill.',
   },
   {
     id: 'sample-incomplete',
-    label: 'Hinglish: Missing amount & unclear recipient',
-    language: 'hinglish',
-    text: 'Bhai ko kuch paise turant bhejne hain, bahut zaroori hai.',
+    label: 'Unclear amount & recipient',
+    language: 'en',
+    text: 'Need to send some money to my brother immediately, very urgent.',
   },
 ];

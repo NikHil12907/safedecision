@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { History, Trash2 } from 'lucide-react';
-import type { ActivityRecord, LanguageMode, TransactionStatus } from '../../shared/types.js';
+import type { ActivityRecord, TransactionStatus, UiLanguage } from '../../shared/types.js';
 import { UI_STRINGS } from '../i18n/strings.js';
 import { ConfirmDialog } from './ConfirmDialog.js';
 import { RiskBadge } from './RiskBadge.js';
 
 interface ActivityViewProps {
-  language: LanguageMode;
+  language: UiLanguage;
   activities: ActivityRecord[];
   onClearHistory: () => void;
 }

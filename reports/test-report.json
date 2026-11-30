@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T17:44:07.587Z",
+  "generatedAt": "2026-11-30T18:09:48.914Z",
   "environment": {
     "nodeVersion": "v24.19.0",
     "platform": "win32 10.0.26300 (x64)",
@@ -77,28 +77,28 @@
   },
   "coverage": {
     "lines": {
-      "total": 863,
-      "covered": 709,
+      "total": 864,
+      "covered": 713,
       "skipped": 0,
-      "pct": 82.15
+      "pct": 82.52
     },
     "statements": {
-      "total": 916,
-      "covered": 733,
+      "total": 917,
+      "covered": 738,
       "skipped": 0,
-      "pct": 80.02
+      "pct": 80.47
     },
     "functions": {
-      "total": 204,
-      "covered": 131,
+      "total": 203,
+      "covered": 134,
       "skipped": 0,
-      "pct": 64.21
+      "pct": 66
     },
     "branches": {
-      "total": 893,
+      "total": 890,
       "covered": 643,
       "skipped": 0,
-      "pct": 72
+      "pct": 72.24
     },
     "branchesTrue": {
       "total": 0,
@@ -120,42 +120,42 @@
         "title": "safedecision.spec.ts > SafeDecision End-to-End User Journeys > Full Voice-First Journey: Hinglish Speech -> Edit -> Clarify -> Confirm -> Risk -> Trusted Contact Reject -> Reload Persistence + Accessibility",
         "project": "chromium",
         "status": "passed",
-        "durationMs": 2106,
+        "durationMs": 2797,
         "error": ""
       },
       {
         "title": "safedecision.spec.ts > SafeDecision End-to-End User Journeys > Full Voice-First Journey: Hinglish Speech -> Edit -> Clarify -> Confirm -> Risk -> Trusted Contact Reject -> Reload Persistence + Accessibility",
         "project": "mobile",
         "status": "passed",
-        "durationMs": 2151,
+        "durationMs": 2360,
         "error": ""
       },
       {
         "title": "safedecision.spec.ts > SafeDecision End-to-End User Journeys > Low-risk English flow & Prompt-Injection Bypass Rejection",
         "project": "chromium",
         "status": "passed",
-        "durationMs": 914,
+        "durationMs": 985,
         "error": ""
       },
       {
         "title": "safedecision.spec.ts > SafeDecision End-to-End User Journeys > Low-risk English flow & Prompt-Injection Bypass Rejection",
         "project": "mobile",
         "status": "passed",
-        "durationMs": 973,
+        "durationMs": 974,
         "error": ""
       },
       {
         "title": "safedecision.spec.ts > SafeDecision End-to-End User Journeys > Emergency Preconfigured Hospital Pathway & Family Limits Settings",
         "project": "chromium",
         "status": "passed",
-        "durationMs": 1371,
+        "durationMs": 1387,
         "error": ""
       },
       {
         "title": "safedecision.spec.ts > SafeDecision End-to-End User Journeys > Emergency Preconfigured Hospital Pathway & Family Limits Settings",
         "project": "mobile",
         "status": "passed",
-        "durationMs": 1498,
+        "durationMs": 1681,
         "error": ""
       }
     ],

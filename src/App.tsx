@@ -11,8 +11,8 @@ import type {
   ActivityRecord,
   Contact,
   HouseholdLimits,
-  LanguageMode,
   SafeDecisionState,
+  UiLanguage,
 } from '../shared/types.js';
 import { ActivityView } from './components/ActivityView.js';
 import { SettingsView } from './components/SettingsView.js';
@@ -42,7 +42,7 @@ export function App() {
     (a) => a.status === 'pending_trusted_contact',
   ).length;
 
-  const setLanguage = (language: LanguageMode) => {
+  const setLanguage = (language: UiLanguage) => {
     setState((prev) => ({ ...prev, language }));
   };
 
@@ -132,9 +132,8 @@ export function App() {
           >
             {(
               [
-                { id: 'hinglish', label: 'Hinglish' },
-                { id: 'hi', label: 'हिन्दी' },
                 { id: 'en', label: 'English' },
+                { id: 'hi', label: 'हिन्दी' },
               ] as const
             ).map((lang) => (
               <button
