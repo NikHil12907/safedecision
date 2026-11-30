@@ -76,7 +76,18 @@ npm run build
 npm start
 ```
 
-### 5. Deploy to Vercel
+### 5. Run with Docker
+```bash
+docker compose up --build
+```
+Or build and run directly:
+```bash
+docker build -t safedecision .
+docker run --rm -p 3001:3001 -e GEMINI_API_KEY=your_key_optional safedecision
+```
+Then open `http://localhost:3001`.
+
+### 6. Deploy to Vercel
 Vercel serverless endpoints are configured in `api/health.ts`, `api/nlu/analyze.ts`, and `vercel.json`:
 ```bash
 vercel deploy --prod --yes

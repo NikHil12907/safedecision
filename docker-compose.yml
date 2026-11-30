@@ -1,0 +1,17 @@
+services:
+  safedecision:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: safedecision:latest
+    container_name: safedecision-app
+    ports:
+      - "${PORT:-3001}:3001"
+    environment:
+      PORT: 3001
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GEMINI_TIMEOUT_MS: ${GEMINI_TIMEOUT_MS:-8000}
+      VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
+      VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-}
+    restart: unless-stopped
