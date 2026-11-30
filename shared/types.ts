@@ -93,6 +93,14 @@ export interface NluExtraction {
   fallbackReason?: string;
 }
 
+export interface AudioAnalysisResponse {
+  transcribed: boolean;
+  transcript: string;
+  extraction: NluExtraction | null;
+  notice: { en: string; hi: string };
+  source: 'gemini' | 'offline-manual';
+}
+
 export type RiskLevel = 'LOW' | 'MEDIUM' | 'HIGH';
 
 export type RiskDecision =

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T18:09:48.914Z",
+  "generatedAt": "2026-11-30T18:22:25.756Z",
   "environment": {
     "nodeVersion": "v24.19.0",
     "platform": "win32 10.0.26300 (x64)",
@@ -26,8 +26,8 @@
   "vitest": {
     "executed": true,
     "totals": {
-      "total": 31,
-      "passed": 31,
+      "total": 33,
+      "passed": 33,
       "failed": 0,
       "skipped": 0
     },
@@ -43,16 +43,16 @@
       {
         "file": "tests\\integration\\appFlows.test.tsx",
         "status": "passed",
-        "total": 3,
-        "passed": 3,
+        "total": 4,
+        "passed": 4,
         "failed": 0,
         "skipped": 0
       },
       {
         "file": "tests\\unit\\nluAndBackend.test.ts",
         "status": "passed",
-        "total": 7,
-        "passed": 7,
+        "total": 8,
+        "passed": 8,
         "failed": 0,
         "skipped": 0
       },
@@ -77,28 +77,28 @@
   },
   "coverage": {
     "lines": {
-      "total": 864,
-      "covered": 713,
+      "total": 966,
+      "covered": 795,
       "skipped": 0,
-      "pct": 82.52
+      "pct": 82.29
     },
     "statements": {
-      "total": 917,
-      "covered": 738,
+      "total": 1023,
+      "covered": 822,
       "skipped": 0,
-      "pct": 80.47
+      "pct": 80.35
     },
     "functions": {
-      "total": 203,
-      "covered": 134,
+      "total": 219,
+      "covered": 145,
       "skipped": 0,
-      "pct": 66
+      "pct": 66.21
     },
     "branches": {
-      "total": 890,
-      "covered": 643,
+      "total": 948,
+      "covered": 684,
       "skipped": 0,
-      "pct": 72.24
+      "pct": 72.15
     },
     "branchesTrue": {
       "total": 0,
@@ -110,8 +110,8 @@
   "playwright": {
     "executed": true,
     "totals": {
-      "total": 6,
-      "passed": 6,
+      "total": 8,
+      "passed": 8,
       "failed": 0,
       "skipped": 0
     },
@@ -120,50 +120,64 @@
         "title": "safedecision.spec.ts > SafeDecision End-to-End User Journeys > Full Voice-First Journey: Hinglish Speech -> Edit -> Clarify -> Confirm -> Risk -> Trusted Contact Reject -> Reload Persistence + Accessibility",
         "project": "chromium",
         "status": "passed",
-        "durationMs": 2797,
+        "durationMs": 3915,
         "error": ""
       },
       {
         "title": "safedecision.spec.ts > SafeDecision End-to-End User Journeys > Full Voice-First Journey: Hinglish Speech -> Edit -> Clarify -> Confirm -> Risk -> Trusted Contact Reject -> Reload Persistence + Accessibility",
         "project": "mobile",
         "status": "passed",
-        "durationMs": 2360,
+        "durationMs": 2468,
         "error": ""
       },
       {
         "title": "safedecision.spec.ts > SafeDecision End-to-End User Journeys > Low-risk English flow & Prompt-Injection Bypass Rejection",
         "project": "chromium",
         "status": "passed",
-        "durationMs": 985,
+        "durationMs": 968,
         "error": ""
       },
       {
         "title": "safedecision.spec.ts > SafeDecision End-to-End User Journeys > Low-risk English flow & Prompt-Injection Bypass Rejection",
         "project": "mobile",
         "status": "passed",
-        "durationMs": 974,
+        "durationMs": 1272,
         "error": ""
       },
       {
         "title": "safedecision.spec.ts > SafeDecision End-to-End User Journeys > Emergency Preconfigured Hospital Pathway & Family Limits Settings",
         "project": "chromium",
         "status": "passed",
-        "durationMs": 1387,
+        "durationMs": 1611,
         "error": ""
       },
       {
         "title": "safedecision.spec.ts > SafeDecision End-to-End User Journeys > Emergency Preconfigured Hospital Pathway & Family Limits Settings",
         "project": "mobile",
         "status": "passed",
-        "durationMs": 1681,
+        "durationMs": 1736,
+        "error": ""
+      },
+      {
+        "title": "safedecision.spec.ts > SafeDecision End-to-End User Journeys > Upload Voice Note attaches audio player and runs accessibility check",
+        "project": "chromium",
+        "status": "passed",
+        "durationMs": 1129,
+        "error": ""
+      },
+      {
+        "title": "safedecision.spec.ts > SafeDecision End-to-End User Journeys > Upload Voice Note attaches audio player and runs accessibility check",
+        "project": "mobile",
+        "status": "passed",
+        "durationMs": 1241,
         "error": ""
       }
     ],
     "failures": []
   },
   "overallTotals": {
-    "total": 37,
-    "passed": 37,
+    "total": 41,
+    "passed": 41,
     "failed": 0,
     "skipped": 0
   }

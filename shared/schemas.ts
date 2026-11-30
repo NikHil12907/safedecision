@@ -71,5 +71,21 @@ export const AnalyzeRequestSchema = z.object({
   knownContactNames: z.array(z.string().max(100)).max(50).optional().default([]),
 });
 
+export const RawAiAudioNluResponseSchema = RawAiNluResponseSchema.extend({
+  transcript: z.string().trim().min(1).max(2000),
+});
+
+export const AnalyzeAudioRequestSchema = z.object({
+  audioBase64: z.string().min(16).max(5_000_000),
+  mimeType: z
+    .string()
+    .trim()
+    .regex(/^audio\/[a-z0-9.+-]+$/i, 'Unsupported audio MIME type'),
+  fileName: z.string().trim().min(1).max(160),
+  preferredLanguage: LanguageModeSchema.optional().default('en'),
+  knownContactNames: z.array(z.string().max(100)).max(50).optional().default([]),
+});
+
 export type AnalyzeRequestInput = z.infer<typeof AnalyzeRequestSchema>;
+export type AnalyzeAudioRequestInput = z.infer<typeof AnalyzeAudioRequestSchema>;
 export type RawAiNluResponse = z.infer<typeof RawAiNluResponseSchema>;

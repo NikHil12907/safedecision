@@ -20,7 +20,7 @@ SafeDecision is a voice-first financial safety assistant designed for Indian fam
 
 ## Core User Journey
 
-1. **Speak or Type Request:** Tap **Tap & Speak Your Situation** (or edit/type in the transcript box) to describe an urgent payment request.
+1. **Speak, Upload Voice Note, or Type Request:** Tap **Tap & Speak Your Situation**, tap **Upload Voice Note** (supports `.mp3`, `.wav`, `.m4a`, `.ogg`/WhatsApp voice notes up to 3 MB with audio playback and server-side Gemini transcription when configured), or edit/type in the transcript box.
 2. **Error Recovery & Transcript Correction:** Handles mic permission denial, unsupported browsers, silence, and noisy low-confidence speech with clear recovery prompts and editable transcripts.
 3. **Targeted Clarification:** If the amount or recipient is missing, uncertain (e.g., *"10 or 15 thousand"*), or ambiguous (e.g., multiple contacts named *"Rahul"*), SafeDecision asks **only** for the unclear detail—never guessing silently.
 4. **Confirm Extracted Details:** User reviews and can edit **Amount (`₹`)**, **Recipient**, **Purpose**, and **Urgency** before risk evaluation.

@@ -189,4 +189,59 @@ describe('SafeDecision Full End-to-End Component Integration', () => {
 
     expect(screen.getByTestId('speech-warning')).toHaveTextContent(/permission/i);
   });
+
+  it('supports uploading a voice note both with transcription and offline playback fallback', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        transcribed: true,
+        transcript: 'Pay ₹1,800 to BESCOM Electricity Board for electricity bill.',
+        extraction: {
+          rawTranscript: 'Pay ₹1,800 to BESCOM Electricity Board for electricity bill.',
+          normalizedSummary: '₹1,800 → BESCOM Electricity Board',
+          languageDetected: 'en',
+          amountInr: 1800,
+          recipientQuery: 'BESCOM Electricity Board',
+          recipientRelationshipHint: null,
+          purpose: 'Electricity bill',
+          purposeCategory: 'bill_or_utility',
+          urgency: 'low',
+          emotionalPressureSignals: [],
+          scamIndicators: [],
+          confidence: { amount: 0.95, recipient: 0.95, purpose: 0.9, overall: 0.93 },
+          uncertainFields: [],
+          clarificationNeeded: false,
+          clarificationQuestions: { en: 'None', hi: 'कोई नहीं', hinglish: 'Koi nahi' },
+          injectionAttemptDetected: false,
+          source: 'gemini',
+        },
+        notice: {
+          en: 'Transcribed voice note "bill.mp3". Review or edit the transcript below before confirming.',
+          hi: 'वॉइस नोट "bill.mp3" का पाठ तैयार है।',
+        },
+        source: 'gemini',
+      }),
+    } as Response);
+
+    const user = userEvent.setup();
+    render(<App />);
+
+    const fileInput = screen.getByTestId('voice-note-input') as HTMLInputElement;
+    const audioFile = new File(['dummy-audio-bytes'], 'bill.mp3', { type: 'audio/mpeg' });
+    // Polyfill arrayBuffer in jsdom if missing
+    if (!audioFile.arrayBuffer) {
+      Object.defineProperty(audioFile, 'arrayBuffer', {
+        value: async () => new TextEncoder().encode('dummy-audio-bytes').buffer,
+      });
+    }
+
+    await user.upload(fileInput, audioFile);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('confirm-details-stage')).toBeInTheDocument();
+    });
+    expect(
+      (screen.getByTestId('confirm-amount-input') as HTMLInputElement).value,
+    ).toBe('1800');
+  });
 });

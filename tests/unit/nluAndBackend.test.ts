@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../server/index.js';
-import { analyzeUtterance } from '../../server/nluService.js';
-import { analyzeWithBackendFallback } from '../../src/services/nlu/clientNlu.js';
+import { analyzeAudioNote, analyzeUtterance } from '../../server/nluService.js';
+import {
+  analyzeAudioWithBackendFallback,
+  analyzeWithBackendFallback,
+} from '../../src/services/nlu/clientNlu.js';
 
 const { generateContentMock } = vi.hoisted(() => ({
   generateContentMock: vi.fn(),
@@ -236,5 +239,64 @@ describe('Backend NLU Service & Client Fallback Resilience', () => {
     const okBody = ok.body as { amountInr: number; source: string };
     expect(okBody.amountInr).toBe(1800);
     expect(okBody.source).toBe('local-fallback');
+  });
+
+  it('analyzeAudioNote handles missing GEMINI_API_KEY and valid Gemini multimodal transcription', async () => {
+    const offlineAudio = await analyzeAudioNote(
+      {
+        audioBase64: 'UklGRiQAAABXQVZFZm10IBAAAAABAAEA',
+        mimeType: 'audio/wav',
+        fileName: 'whatsapp-note.ogg',
+        preferredLanguage: 'en',
+        knownContactNames: [],
+      },
+      { geminiApiKey: '' },
+    );
+    expect(offlineAudio.transcribed).toBe(false);
+    expect(offlineAudio.source).toBe('offline-manual');
+    expect(offlineAudio.notice.en).toContain('whatsapp-note.ogg');
+
+    generateContentMock.mockResolvedValueOnce({
+      text: JSON.stringify({
+        transcript: 'Send ₹45,000 to Apollo Hospital for emergency admission.',
+        normalizedSummary: '₹45,000 → Apollo Hospital (medical emergency)',
+        languageDetected: 'en',
+        amountInr: 45000,
+        recipientQuery: 'Apollo Hospital',
+        recipientRelationshipHint: 'hospital',
+        purpose: 'Emergency admission',
+        purposeCategory: 'medical_emergency',
+        urgency: 'high',
+        emotionalPressureSignals: ['Medical / crisis distress'],
+        scamIndicators: [],
+        confidence: { amount: 0.96, recipient: 0.94, purpose: 0.92, overall: 0.94 },
+        uncertainFields: [],
+        clarificationNeeded: false,
+        clarificationQuestions: { en: 'None', hi: 'कोई नहीं', hinglish: 'Koi nahi' },
+        injectionAttemptDetected: false,
+      }),
+    });
+
+    const geminiAudio = await analyzeAudioNote(
+      {
+        audioBase64: 'UklGRiQAAABXQVZFZm10IBAAAAABAAEA',
+        mimeType: 'audio/wav',
+        fileName: 'emergency.wav',
+        preferredLanguage: 'en',
+        knownContactNames: ['Apollo Hospital Delhi'],
+      },
+      { geminiApiKey: 'fake-test-key' },
+    );
+    expect(geminiAudio.transcribed).toBe(true);
+    expect(geminiAudio.source).toBe('gemini');
+    expect(geminiAudio.extraction?.amountInr).toBe(45000);
+    expect(geminiAudio.extraction?.recipientQuery).toBe('Apollo Hospital');
+
+    // Client-side file size limit check (> 3 MB)
+    const bigBytes = new Uint8Array(3 * 1024 * 1024 + 10);
+    const bigFile = new File([bigBytes], 'huge.mp3', { type: 'audio/mpeg' });
+    const tooLarge = await analyzeAudioWithBackendFallback(bigFile, 'en', []);
+    expect(tooLarge.transcribed).toBe(false);
+    expect(tooLarge.notice.en).toContain('exceeds the 3 MB limit');
   });
 });

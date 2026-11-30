@@ -152,4 +152,21 @@ test.describe('SafeDecision End-to-End User Journeys', () => {
     const a11ySettings = await new AxeBuilder({ page }).analyze();
     expect(a11ySettings.violations).toEqual([]);
   });
+
+  test('Upload Voice Note attaches audio player and runs accessibility check', async ({ page }) => {
+    await page.goto('/');
+    const fileInput = page.getByTestId('voice-note-input');
+    await fileInput.setInputFiles({
+      name: 'cousin-note.wav',
+      mimeType: 'audio/wav',
+      buffer: Buffer.from('RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00'),
+    });
+
+    await expect(page.getByTestId('voice-note-card')).toBeVisible();
+    await expect(page.getByTestId('voice-note-card')).toContainText('cousin-note.wav');
+    await expect(page.getByLabel('Uploaded voice note playback')).toBeVisible();
+
+    const a11yVoiceNote = await new AxeBuilder({ page }).analyze();
+    expect(a11yVoiceNote.violations).toEqual([]);
+  });
 });

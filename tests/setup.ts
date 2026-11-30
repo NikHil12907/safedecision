@@ -17,4 +17,20 @@ beforeEach(() => {
       },
     });
   }
+
+  if (typeof URL.createObjectURL !== 'function') {
+    Object.defineProperty(URL, 'createObjectURL', {
+      writable: true,
+      configurable: true,
+      value: vi.fn(() => 'blob:mock-audio-url'),
+    });
+  }
+
+  if (typeof URL.revokeObjectURL !== 'function') {
+    Object.defineProperty(URL, 'revokeObjectURL', {
+      writable: true,
+      configurable: true,
+      value: vi.fn(),
+    });
+  }
 });

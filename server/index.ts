@@ -4,13 +4,13 @@ import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AnalyzeRequestSchema } from '../shared/schemas.js';
-import { analyzeUtterance, type NluServiceConfig } from './nluService.js';
+import { AnalyzeAudioRequestSchema, AnalyzeRequestSchema } from '../shared/schemas.js';
+import { analyzeAudioNote, analyzeUtterance, type NluServiceConfig } from './nluService.js';
 
 export function createApp(config?: NluServiceConfig) {
   const app = express();
   app.use(cors());
-  app.use(express.json({ limit: '64kb' }));
+  app.use(express.json({ limit: '6mb' }));
 
   const resolvedConfig: NluServiceConfig = config ?? {
     geminiApiKey: process.env.GEMINI_API_KEY,
@@ -42,6 +42,23 @@ export function createApp(config?: NluServiceConfig) {
     }
 
     const result = await analyzeUtterance(parsed.data, resolvedConfig);
+    res.json(result);
+  });
+
+  app.post('/api/nlu/analyze-audio', async (req, res) => {
+    const parsed = AnalyzeAudioRequestSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error: 'Invalid audio upload payload',
+        issues: parsed.error.issues.map((i) => ({
+          path: i.path.join('.'),
+          message: i.message,
+        })),
+      });
+      return;
+    }
+
+    const result = await analyzeAudioNote(parsed.data, resolvedConfig);
     res.json(result);
   });
 

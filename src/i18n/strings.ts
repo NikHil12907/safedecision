@@ -14,6 +14,9 @@ export interface UiStrings {
     speakNow: string;
     listening: string;
     stopListening: string;
+    uploadVoiceNote: string;
+    uploadingVoiceNote: string;
+    voiceNoteHint: string;
     voiceReadAloudOn: string;
     voiceReadAloudOff: string;
     replayVoice: string;
@@ -91,6 +94,9 @@ export const UI_STRINGS: Record<UiLanguage, UiStrings> = {
       speakNow: 'Tap & Speak Your Situation',
       listening: 'Listening… Tap to Stop',
       stopListening: 'Stop Listening',
+      uploadVoiceNote: 'Upload Voice Note',
+      uploadingVoiceNote: 'Processing Voice Note…',
+      voiceNoteHint: 'Supports MP3, WAV, M4A, OGG/WhatsApp audio (max 3 MB)',
       voiceReadAloudOn: 'Voice Reply On',
       voiceReadAloudOff: 'Voice Reply Muted',
       replayVoice: 'Read Aloud',
@@ -169,6 +175,9 @@ export const UI_STRINGS: Record<UiLanguage, UiStrings> = {
       speakNow: 'दबाएं और अपनी बात बोलें',
       listening: 'सुन रहे हैं… रोकने के लिए दबाएं',
       stopListening: 'सुनना रोकें',
+      uploadVoiceNote: 'वॉइस नोट अपलोड करें',
+      uploadingVoiceNote: 'वॉइस नोट प्रोसेस हो रहा है…',
+      voiceNoteHint: 'MP3, WAV, M4A, OGG/WhatsApp ऑडियो (अधिकतम 3 MB)',
       voiceReadAloudOn: 'आवाज़ जवाब चालू',
       voiceReadAloudOff: 'आवाज़ बंद (म्यूट)',
       replayVoice: 'सुनें',

@@ -8,7 +8,7 @@ import {
   UrgencyLevelSchema,
   type AnalyzeRequestInput,
 } from '../../../shared/schemas.js';
-import type { NluExtraction } from '../../../shared/types.js';
+import type { AudioAnalysisResponse, LanguageMode, NluExtraction } from '../../../shared/types.js';
 
 const ApiNluExtractionSchema = z.object({
   rawTranscript: z.string(),
@@ -91,6 +91,136 @@ export async function analyzeWithBackendFallback(
           ? err.message
           : 'Network unavailable';
     return analyzeLocally(input, `${reason}; used local offline NLU`);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export const MAX_VOICE_NOTE_BYTES = 3 * 1024 * 1024; // 3 MB raw audio cap for reliable serverless upload
+
+const ApiAudioAnalysisResponseSchema = z.object({
+  transcribed: z.boolean(),
+  transcript: z.string(),
+  extraction: ApiNluExtractionSchema.nullable(),
+  notice: z.object({
+    en: z.string(),
+    hi: z.string(),
+  }),
+  source: z.enum(['gemini', 'offline-manual']),
+});
+
+function inferAudioMimeType(file: File): string {
+  if (file.type && file.type.startsWith('audio/')) {
+    return file.type;
+  }
+  const ext = file.name.split('.').pop()?.toLowerCase();
+  const extMap: Record<string, string> = {
+    mp3: 'audio/mpeg',
+    wav: 'audio/wav',
+    ogg: 'audio/ogg',
+    opus: 'audio/ogg',
+    m4a: 'audio/mp4',
+    aac: 'audio/aac',
+    webm: 'audio/webm',
+  };
+  return (ext && extMap[ext]) || 'audio/mpeg';
+}
+
+function arrayBufferToBase64(buffer: ArrayBuffer): string {
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const chunk = bytes.subarray(i, i + chunkSize);
+    binary += String.fromCharCode(...chunk);
+  }
+  return btoa(binary);
+}
+
+export async function analyzeAudioWithBackendFallback(
+  file: File,
+  preferredLanguage: LanguageMode,
+  knownContactNames: string[],
+  options: AnalyzeClientOptions = {},
+): Promise<AudioAnalysisResponse> {
+  if (file.size > MAX_VOICE_NOTE_BYTES) {
+    return {
+      transcribed: false,
+      transcript: '',
+      extraction: null,
+      source: 'offline-manual',
+      notice: {
+        en: `Voice note "${file.name}" exceeds the 3 MB limit. Please upload a shorter clip or type the message below.`,
+        hi: `वॉइस नोट "${file.name}" 3 MB की सीमा से बड़ा है। कृपया छोटा ऑडियो अपलोड करें या नीचे टाइप करें।`,
+      },
+    };
+  }
+
+  const endpoint = options.endpoint ?? '/api/nlu/analyze-audio';
+  const timeoutMs = options.timeoutMs ?? 15000;
+  const fetchFn = options.fetchImpl ?? fetch;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const buffer = await file.arrayBuffer();
+    const audioBase64 = arrayBufferToBase64(buffer);
+    const mimeType = inferAudioMimeType(file);
+
+    const response = await fetchFn(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        audioBase64,
+        mimeType,
+        fileName: file.name,
+        preferredLanguage,
+        knownContactNames,
+      }),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      return {
+        transcribed: false,
+        transcript: '',
+        extraction: null,
+        source: 'offline-manual',
+        notice: {
+          en: `Voice note "${file.name}" attached (server returned HTTP ${response.status}). Please play the audio below and type what was said.`,
+          hi: `वॉइस नोट "${file.name}" जुड़ गया है। कृपया नीचे ऑडियो सुनकर संदेश टाइप करें।`,
+        },
+      };
+    }
+
+    const json: unknown = await response.json();
+    const validated = ApiAudioAnalysisResponseSchema.safeParse(json);
+    if (!validated.success) {
+      return {
+        transcribed: false,
+        transcript: '',
+        extraction: null,
+        source: 'offline-manual',
+        notice: {
+          en: `Voice note "${file.name}" attached. Please listen below and type the message manually.`,
+          hi: `वॉइस नोट "${file.name}" जुड़ गया है। कृपया नीचे सुनकर संदेश टाइप करें।`,
+        },
+      };
+    }
+
+    return validated.data;
+  } catch {
+    return {
+      transcribed: false,
+      transcript: '',
+      extraction: null,
+      source: 'offline-manual',
+      notice: {
+        en: `Voice note "${file.name}" attached locally. Please play it below and type or edit the message.`,
+        hi: `वॉइस नोट "${file.name}" जुड़ गया है। कृपया नीचे ऑडियो सुनकर संदेश टाइप करें।`,
+      },
+    };
   } finally {
     clearTimeout(timer);
   }

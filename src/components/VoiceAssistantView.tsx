@@ -1,15 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
   Building2,
   CheckCircle2,
+  FileAudio,
   Mic,
   MicOff,
   RotateCcw,
   Send,
   ShieldAlert,
   Sparkles,
+  Trash2,
+  Upload,
   Volume2,
   VolumeX,
   XCircle,
@@ -28,7 +31,10 @@ import type {
   UrgencyLevel,
 } from '../../shared/types.js';
 import { UI_STRINGS } from '../i18n/strings.js';
-import { analyzeWithBackendFallback } from '../services/nlu/clientNlu.js';
+import {
+  analyzeAudioWithBackendFallback,
+  analyzeWithBackendFallback,
+} from '../services/nlu/clientNlu.js';
 import {
   getSpeechErrorMessage,
   isSpeechRecognitionSupported,
@@ -76,6 +82,13 @@ export function VoiceAssistantView({
     message: string;
   } | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isUploadingAudio, setIsUploadingAudio] = useState(false);
+  const [voiceNote, setVoiceNote] = useState<{
+    fileName: string;
+    url: string;
+    notice: string;
+    transcribed: boolean;
+  } | null>(null);
 
   const [extraction, setExtraction] = useState<NluExtraction | null>(null);
   const [clarifyInput, setClarifyInput] = useState('');
@@ -100,6 +113,7 @@ export function VoiceAssistantView({
 
   const sessionRef = useRef<SpeechRecognitionSession | null>(null);
   const transcriptRef = useRef<HTMLTextAreaElement | null>(null);
+  const audioInputRef = useRef<HTMLInputElement | null>(null);
   const micSupported = isSpeechRecognitionSupported();
 
   const activeRecord = activeRecordId
@@ -112,6 +126,14 @@ export function VoiceAssistantView({
       stopSpeaking();
     };
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (voiceNote?.url) {
+        URL.revokeObjectURL(voiceNote.url);
+      }
+    };
+  }, [voiceNote?.url]);
 
   const maybeSpeak = (text: string) => {
     if (ttsEnabled && text.trim()) {
@@ -381,6 +403,48 @@ export function VoiceAssistantView({
     setDuplicateWarning(null);
   };
 
+  const handleVoiceNoteUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || isUploadingAudio || isAnalyzing) return;
+
+    stopSpeaking();
+    setSpeechWarning(null);
+    setDuplicateWarning(null);
+    setIsUploadingAudio(true);
+
+    const previewUrl = URL.createObjectURL(file);
+    try {
+      const knownNames = contacts.flatMap((c) => [c.name, ...c.aliases]);
+      const result = await analyzeAudioWithBackendFallback(file, language, knownNames);
+
+      setVoiceNote({
+        fileName: file.name,
+        url: previewUrl,
+        notice: result.notice[language],
+        transcribed: result.transcribed,
+      });
+
+      if (result.transcribed && result.transcript) {
+        setTranscript(result.transcript);
+        if (result.extraction) {
+          evaluateExtractionAndAdvance(result.extraction);
+        }
+      } else {
+        transcriptRef.current?.focus();
+      }
+    } finally {
+      setIsUploadingAudio(false);
+    }
+  };
+
+  const handleClearVoiceNote = () => {
+    if (voiceNote?.url) {
+      URL.revokeObjectURL(voiceNote.url);
+    }
+    setVoiceNote(null);
+  };
+
   const handleResetFlow = () => {
     stopSpeaking();
     setStage('input');
@@ -392,6 +456,7 @@ export function VoiceAssistantView({
     setActiveRecordId(null);
     setDuplicateWarning(null);
     setSpeechWarning(null);
+    handleClearVoiceNote();
   };
 
   const contactMatchForClarify = extraction
@@ -457,29 +522,55 @@ export function VoiceAssistantView({
             )}
 
             <div className="flex flex-col items-center rounded-2xl border border-teal-100 bg-gradient-to-b from-teal-50/70 to-stone-50 p-6 text-center">
-              <button
-                type="button"
-                onClick={() => handleToggleMic('main')}
-                aria-pressed={isListening}
-                data-testid="mic-button"
-                className={`flex min-h-[76px] w-full max-w-sm items-center justify-center gap-3 rounded-2xl px-6 py-4 text-lg font-bold text-white shadow-lg transition ${
-                  isListening
-                    ? 'animate-pulse bg-rose-700 hover:bg-rose-800'
-                    : 'bg-teal-800 hover:bg-teal-900'
-                }`}
-              >
-                {isListening ? (
-                  <>
-                    <MicOff className="h-7 w-7" aria-hidden="true" />
-                    <span>{t.voice.listening}</span>
-                  </>
-                ) : (
-                  <>
-                    <Mic className="h-7 w-7" aria-hidden="true" />
-                    <span>{t.voice.speakNow}</span>
-                  </>
-                )}
-              </button>
+              <div className="flex w-full max-w-xl flex-col items-center justify-center gap-3 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={() => handleToggleMic('main')}
+                  aria-pressed={isListening}
+                  data-testid="mic-button"
+                  className={`flex min-h-[68px] w-full flex-1 items-center justify-center gap-3 rounded-2xl px-6 py-4 text-lg font-bold text-white shadow-lg transition ${
+                    isListening
+                      ? 'animate-pulse bg-rose-700 hover:bg-rose-800'
+                      : 'bg-teal-800 hover:bg-teal-900'
+                  }`}
+                >
+                  {isListening ? (
+                    <>
+                      <MicOff className="h-6 w-6" aria-hidden="true" />
+                      <span>{t.voice.listening}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Mic className="h-6 w-6" aria-hidden="true" />
+                      <span>{t.voice.speakNow}</span>
+                    </>
+                  )}
+                </button>
+
+                <input
+                  ref={audioInputRef}
+                  type="file"
+                  accept="audio/*,.mp3,.wav,.m4a,.ogg,.opus,.webm,.aac"
+                  onChange={handleVoiceNoteUpload}
+                  data-testid="voice-note-input"
+                  aria-label={t.voice.uploadVoiceNote}
+                  className="sr-only"
+                />
+                <button
+                  type="button"
+                  disabled={isUploadingAudio || isAnalyzing}
+                  onClick={() => audioInputRef.current?.click()}
+                  data-testid="upload-voice-note-btn"
+                  className="inline-flex min-h-[68px] w-full items-center justify-center gap-2.5 rounded-2xl border-2 border-teal-800 bg-white px-5 py-4 text-base font-bold text-teal-900 shadow-sm hover:bg-teal-50 disabled:opacity-50 sm:w-auto"
+                >
+                  <Upload className="h-5 w-5" aria-hidden="true" />
+                  <span>
+                    {isUploadingAudio ? t.voice.uploadingVoiceNote : t.voice.uploadVoiceNote}
+                  </span>
+                </button>
+              </div>
+
+              <p className="mt-2.5 text-xs font-medium text-stone-600">{t.voice.voiceNoteHint}</p>
 
               {interimText && (
                 <p
@@ -490,6 +581,36 @@ export function VoiceAssistantView({
                 </p>
               )}
             </div>
+
+            {voiceNote && (
+              <div
+                data-testid="voice-note-card"
+                className="rounded-xl border border-teal-200 bg-teal-50/60 p-4"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-sm font-bold text-teal-950">
+                    <FileAudio className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{voiceNote.fileName}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleClearVoiceNote}
+                    aria-label="Remove uploaded voice note"
+                    className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-stone-700 hover:bg-stone-200"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Remove</span>
+                  </button>
+                </div>
+                <audio
+                  controls
+                  src={voiceNote.url}
+                  className="mt-2.5 w-full"
+                  aria-label="Uploaded voice note playback"
+                />
+                <p className="mt-2 text-sm font-medium text-stone-800">{voiceNote.notice}</p>
+              </div>
+            )}
 
             {speechWarning && (
               <div

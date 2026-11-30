@@ -1,10 +1,13 @@
 import { GoogleGenAI } from '@google/genai';
 import { analyzeLocally, detectInjectionAttempt, detectLanguage } from '../shared/localNlu.js';
 import {
+  RawAiAudioNluResponseSchema,
   RawAiNluResponseSchema,
+  type AnalyzeAudioRequestInput,
   type AnalyzeRequestInput,
+  type RawAiNluResponse,
 } from '../shared/schemas.js';
-import type { NluExtraction } from '../shared/types.js';
+import type { AudioAnalysisResponse, NluExtraction } from '../shared/types.js';
 
 export interface NluServiceConfig {
   geminiApiKey?: string;
@@ -48,6 +51,36 @@ function extractJsonText(raw: string): string {
     return fenced[1].trim();
   }
   return trimmed;
+}
+
+function mapValidatedAiResponse(
+  transcript: string,
+  data: RawAiNluResponse,
+): NluExtraction {
+  const localInjection = detectInjectionAttempt(transcript);
+  const localLang = detectLanguage(transcript);
+  return {
+    rawTranscript: transcript,
+    normalizedSummary: data.normalizedSummary,
+    languageDetected: data.languageDetected ?? localLang,
+    amountInr: data.amountInr,
+    recipientQuery: data.recipientQuery,
+    recipientRelationshipHint: data.recipientRelationshipHint ?? null,
+    purpose: data.purpose,
+    purposeCategory: data.purposeCategory,
+    urgency: data.urgency,
+    emotionalPressureSignals: data.emotionalPressureSignals,
+    scamIndicators: data.scamIndicators,
+    confidence: data.confidence,
+    uncertainFields: data.uncertainFields,
+    clarificationNeeded:
+      data.clarificationNeeded ||
+      data.amountInr === null ||
+      !data.recipientQuery,
+    clarificationQuestions: data.clarificationQuestions,
+    injectionAttemptDetected: data.injectionAttemptDetected || localInjection,
+    source: 'gemini',
+  };
 }
 
 export async function analyzeUtterance(
@@ -105,34 +138,133 @@ export async function analyzeUtterance(
       );
     }
 
-    const data = validated.data;
-    const localInjection = detectInjectionAttempt(input.transcript);
-    const localLang = detectLanguage(input.transcript);
-
-    return {
-      rawTranscript: input.transcript,
-      normalizedSummary: data.normalizedSummary,
-      languageDetected: data.languageDetected ?? localLang,
-      amountInr: data.amountInr,
-      recipientQuery: data.recipientQuery,
-      recipientRelationshipHint: data.recipientRelationshipHint ?? null,
-      purpose: data.purpose,
-      purposeCategory: data.purposeCategory,
-      urgency: data.urgency,
-      emotionalPressureSignals: data.emotionalPressureSignals,
-      scamIndicators: data.scamIndicators,
-      confidence: data.confidence,
-      uncertainFields: data.uncertainFields,
-      clarificationNeeded:
-        data.clarificationNeeded ||
-        data.amountInr === null ||
-        !data.recipientQuery,
-      clarificationQuestions: data.clarificationQuestions,
-      injectionAttemptDetected: data.injectionAttemptDetected || localInjection,
-      source: 'gemini',
-    };
+    return mapValidatedAiResponse(input.transcript, validated.data);
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unknown Gemini API error';
     return analyzeLocally(input, `Gemini unavailable (${message}); fell back to local NLU`);
+  }
+}
+
+const AUDIO_SYSTEM_PROMPT = `${SYSTEM_PROMPT}
+
+ADDITIONAL AUDIO TRANSCRIPTION RULE:
+- Transcribe the spoken audio verbatim (in English, Hindi, or mixed Hinglish) into an extra required top-level JSON field "transcript": string, and extract all structured fields from that spoken audio.`;
+
+export async function analyzeAudioNote(
+  input: AnalyzeAudioRequestInput,
+  config: NluServiceConfig = {},
+): Promise<AudioAnalysisResponse> {
+  const apiKey = config.geminiApiKey?.trim();
+  const model = config.geminiModel?.trim() || 'gemini-2.5-flash';
+  const timeoutMs = config.timeoutMs ?? 12000;
+
+  if (!apiKey) {
+    return {
+      transcribed: false,
+      transcript: '',
+      extraction: null,
+      source: 'offline-manual',
+      notice: {
+        en: `Voice note "${input.fileName}" attached. Automatic audio transcription requires GEMINI_API_KEY on the server — please play the audio below and type or edit what was said.`,
+        hi: `वॉइस नोट "${input.fileName}" जुड़ गया है। स्वचालित ऑडियो ट्रांसक्रिप्शन के लिए सर्वर पर GEMINI_API_KEY आवश्यक है — कृपया नीचे ऑडियो सुनकर संदेश टाइप करें।`,
+      },
+    };
+  }
+
+  try {
+    const ai = new GoogleGenAI({ apiKey });
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      const timer = setTimeout(() => {
+        clearTimeout(timer);
+        reject(new Error(`Gemini audio timeout after ${timeoutMs}ms`));
+      }, timeoutMs);
+    });
+
+    const response = await Promise.race([
+      ai.models.generateContent({
+        model,
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              {
+                text: JSON.stringify({
+                  instruction: 'Transcribe this voice note and extract payment safety fields.',
+                  preferredLanguage: input.preferredLanguage,
+                  knownContactNames: input.knownContactNames ?? [],
+                }),
+              },
+              {
+                inlineData: {
+                  data: input.audioBase64,
+                  mimeType: input.mimeType,
+                },
+              },
+            ],
+          },
+        ],
+        config: {
+          systemInstruction: AUDIO_SYSTEM_PROMPT,
+          responseMimeType: 'application/json',
+          temperature: 0.1,
+        },
+      }),
+      timeoutPromise,
+    ]);
+
+    const rawText = response.text;
+    if (!rawText) {
+      return {
+        transcribed: false,
+        transcript: '',
+        extraction: null,
+        source: 'offline-manual',
+        notice: {
+          en: 'Could not transcribe the voice note automatically. Please play it below and type the message.',
+          hi: 'वॉइस नोट का स्वचालित ट्रांसक्रिप्शन नहीं हो सका। कृपया नीचे सुनकर संदेश टाइप करें।',
+        },
+      };
+    }
+
+    const parsedJson: unknown = JSON.parse(extractJsonText(rawText));
+    const validated = RawAiAudioNluResponseSchema.safeParse(parsedJson);
+    if (!validated.success) {
+      return {
+        transcribed: false,
+        transcript: '',
+        extraction: null,
+        source: 'offline-manual',
+        notice: {
+          en: 'Voice note response format was invalid. Please listen below and enter the message manually.',
+          hi: 'वॉइस नोट का उत्तर प्रारूप अमान्य था। कृपया नीचे सुनकर संदेश टाइप करें।',
+        },
+      };
+    }
+
+    const { transcript, ...rest } = validated.data;
+    const extraction = mapValidatedAiResponse(transcript, rest);
+
+    return {
+      transcribed: true,
+      transcript,
+      extraction,
+      source: 'gemini',
+      notice: {
+        en: `Transcribed voice note "${input.fileName}". Review or edit the transcript below before confirming.`,
+        hi: `वॉइस नोट "${input.fileName}" का पाठ तैयार है। पुष्टि करने से पहले नीचे जांचें या सुधारें।`,
+      },
+    };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Audio transcription unavailable';
+    return {
+      transcribed: false,
+      transcript: '',
+      extraction: null,
+      source: 'offline-manual',
+      notice: {
+        en: `Voice note attached (${message}). Please play the audio below and type what was said.`,
+        hi: `वॉइस नोट जुड़ गया है (${message})। कृपया नीचे सुनकर संदेश टाइप करें।`,
+      },
+    };
   }
 }
