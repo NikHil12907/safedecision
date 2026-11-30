@@ -1,24 +1,44 @@
-# SafeDecision — Multilingual Voice-First Financial Safety Assistant
+# SafeDecision (Prototype)
 
-SafeDecision is a working, testable prototype built for Indian families, parents, and elderly household decision-makers. It helps people pause and evaluate urgent payment requests in **English**, **Hindi (हिन्दी)**, and **Hinglish**, confirm extracted details, run a deterministic rule-based risk check, escalate to a **Trusted Contact** when needed, and verify genuine emergencies involving preconfigured hospital beneficiaries.
+> **PROTOTYPE DECLARATION & SIMULATION DISCLAIMER**
+> SafeDecision is a **working hackathon prototype** built for demonstration and evaluation purposes only. All payment evaluations, risk scores, trusted-contact approvals/rejections, and emergency hospital verification steps are **100% simulated** using browser `localStorage` (and optional Supabase sync). **No real bank accounts, UPI IDs, payment gateways, or actual financial authorizations are connected or initiated.**
 
-> **Simulation Disclaimer:** SafeDecision is strictly a prototype. No real bank accounts, UPI IDs, payment gateways, or actual financial authorizations are connected.
+- **Live Vercel URL:** https://safedecision.vercel.app
+- **GitHub Repository:** https://github.com/NikHil12907/safedecision
+
+---
+
+## Overview
+
+SafeDecision is a voice-first financial safety assistant designed for Indian families, parents, and elderly household decision-makers. It helps users pause and evaluate urgent payment requests before acting under emotional pressure.
+
+- **Clean English UI with Hindi Support:** The interface defaults to **English** and switches to **हिन्दी (Hindi)** when the user selects **हिन्दी**.
+- **Multilingual Speech & NLU Comprehension:** Understands spoken or typed requests in **English**, **Hindi**, and mixed **Hinglish** (e.g., *"Mere cousin ka accident ho gaya hai. Hospital mein ₹80,000 bhejne hain. Jaldi karna hai."*).
+- **Strict Separation of Responsibilities:** Speech capture (`Web Speech API`), natural-language extraction (`Gemini API` via secure backend + offline deterministic fallback), and financial risk scoring (`Zero-LLM Deterministic Rule Engine`) are cleanly separated. An LLM can never authorize a transaction or override risk rules.
 
 ---
 
 ## Core User Journey
 
-1. **User Speaks (or Types):** Tap the microphone button and explain the request (e.g., *"Mere cousin ka accident ho gaya hai. Hospital mein ₹80,000 bhejne hain. Jaldi karna hai."*).
-2. **Transcript & Error Recovery:** Live transcript is displayed and editable so users can fix speech-to-text errors (e.g., `₹18,000` -> `₹80,000`) or recover from mic denial, silence, or noisy audio.
-3. **NLU Understanding & Targeted Clarification:** Secure backend `/api/nlu/analyze` calls Gemini (when configured) or falls back seamlessly to deterministic local multilingual NLU. If amount or recipient is missing, uncertain, or ambiguous, SafeDecision asks **only** for the unclear piece.
-4. **User Confirms Details:** User reviews and can edit Amount (`₹`), Recipient, Purpose, and Urgency before risk evaluation.
-5. **Deterministic Risk Assessment:** Pure rule-based engine evaluates recipient familiarity, configured household limits, 24h cumulative transfers (anti-smurfing), emotional pressure/scam patterns, and verified hospital emergency pathways. **An LLM can never authorize a transaction or override risk rules.**
-6. **Trusted-Contact Verification & Simulated Decision:** High-risk/high-value requests route to the separate **Trusted Contact** verification desk for simulated family approval or rejection. Preconfigured verified hospitals follow an emergency verification checklist.
-7. **Persistent Activity History:** All evaluated checks, decisions, and reviews persist in `localStorage` (and optional Supabase sync if configured) across browser refreshes.
+1. **Speak or Type Request:** Tap **Tap & Speak Your Situation** (or edit/type in the transcript box) to describe an urgent payment request.
+2. **Error Recovery & Transcript Correction:** Handles mic permission denial, unsupported browsers, silence, and noisy low-confidence speech with clear recovery prompts and editable transcripts.
+3. **Targeted Clarification:** If the amount or recipient is missing, uncertain (e.g., *"10 or 15 thousand"*), or ambiguous (e.g., multiple contacts named *"Rahul"*), SafeDecision asks **only** for the unclear detail—never guessing silently.
+4. **Confirm Extracted Details:** User reviews and can edit **Amount (`₹`)**, **Recipient**, **Purpose**, and **Urgency** before risk evaluation.
+5. **Deterministic Risk Assessment:** Evaluates recipient familiarity, household limits, 24h cumulative transfers (repeated small-transfer detection), emotional pressure/scam patterns, prompt-injection attempts, and preconfigured verified hospital beneficiaries.
+6. **Trusted-Contact Verification & Simulated Decision:** High-risk/high-value requests escalate to the separate **Trusted Contact** desk for simulated family approval or rejection. Preconfigured verified hospitals follow an emergency verification checklist.
+7. **Persistent Activity History:** All evaluated checks and decisions persist in `localStorage` across browser refreshes.
 
 ---
 
-## Setup & Running Locally
+## Testing on Mobile (Phone)
+
+- Open **https://safedecision.vercel.app** in **Chrome (Android)** or **Safari (iOS)**.
+- **Microphone During Calls:** Mobile operating systems restrict browser microphone capture while an active cellular or WhatsApp call holds audio focus. Put the caller on hold or hang up before tapping the microphone button, or type/edit the request directly while on speakerphone.
+- **Vercel Deployment Protection Note:** If Vercel Authentication is enabled on the project, either sign in with your Vercel account on mobile or disable **Vercel Authentication** in **Vercel Dashboard → Project Settings → Deployment Protection** for public judge access.
+
+---
+
+## Local Setup & Running
 
 ### Prerequisites
 - Node.js `>= 20` (tested on `v24.19.0`)
@@ -30,15 +50,15 @@ npm install
 ```
 
 ### 2. Configure Environment (Optional)
-SafeDecision works **100% offline / without external API keys** using its local multilingual NLU and `localStorage` persistence. To enable live Gemini NLU or optional Supabase sync:
+SafeDecision works **100% offline / without external API keys** using its local NLU and `localStorage` persistence. To enable live Gemini NLU or optional Supabase sync:
 
 ```bash
 cp .env.example .env
 ```
 
-Edit `.env`:
-- `PORT=3001` — Backend API port
-- `GEMINI_API_KEY=` — Optional server-side Google Gemini API key (never exposed to browser)
+Environment variables (`.env.example`):
+- `PORT=3001` — Local Express API port
+- `GEMINI_API_KEY=` — Optional server-side Google Gemini API key (never exposed to frontend)
 - `GEMINI_MODEL=gemini-2.5-flash` — Configurable Gemini model
 - `GEMINI_TIMEOUT_MS=8000` — Timeout before automatic local NLU fallback
 - `VITE_SUPABASE_URL=` & `VITE_SUPABASE_ANON_KEY=` — Optional Supabase persistence sync
@@ -47,7 +67,7 @@ Edit `.env`:
 ```bash
 npm run dev
 ```
-- Frontend: `http://localhost:5173`
+- Frontend: `http://127.0.0.1:5173`
 - Backend API: `http://localhost:3001` (`/api/health`, `/api/nlu/analyze`)
 
 ### 4. Production Build & Start
@@ -56,20 +76,33 @@ npm run build
 npm start
 ```
 
+### 5. Deploy to Vercel
+Vercel serverless endpoints are configured in `api/health.ts`, `api/nlu/analyze.ts`, and `vercel.json`:
+```bash
+vercel deploy --prod --yes
+```
+
 ---
 
-## Verification & Testing Commands
+## Verification & Test Summary
 
+Latest verified run (see [reports/test-report.md](./reports/test-report.md)):
+- **TypeScript (`npm run typecheck`):** Passed (0 errors)
+- **ESLint (`npm run lint`):** Passed (0 errors, 0 warnings)
+- **Vitest (`npm run test:coverage`):** **31 / 31 passed** (13 characterization, 15 unit, 3 React integration + `vitest-axe` accessibility checks; 80.47% statements / 82.52% lines)
+- **Playwright (`npm run test:e2e`):** **6 / 6 passed** across desktop and mobile viewports including `@axe-core/playwright` accessibility checks
+
+### Commands
 ```bash
-npm run typecheck      # TypeScript validation (client + server)
-npm run lint           # ESLint checks
-npm run test           # Vitest unit, characterization, and React integration + axe tests
-npm run test:coverage  # Vitest with V8 code coverage
-npm run test:e2e       # Playwright end-to-end & accessibility suite
+npm run typecheck       # TypeScript validation (client + server + api)
+npm run lint            # ESLint checks
+npm run test            # Vitest unit, characterization, and integration tests
+npm run test:coverage   # Vitest with V8 code coverage
+npm run test:e2e        # Playwright end-to-end & accessibility suite
 npm run report:generate # Generate reports/test-report.{md,json,html}
 ```
 
-See also:
+Additional documentation:
 - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)
 - [docs/SECURITY_AND_LIMITATIONS.md](./docs/SECURITY_AND_LIMITATIONS.md)
 - [docs/MANUAL_TESTING_CHECKLIST.md](./docs/MANUAL_TESTING_CHECKLIST.md)
