@@ -1,7 +1,7 @@
 {
   "dependencyCheck": {
     "exitCode": 0,
-    "summary": "npm install reported 0 vulnerabilities; npm ls verified dependency tree; npm audit returned ENOTFOUND offline."
+    "summary": "npm ls verified dependency tree; npm audit --omit=dev found 0 vulnerabilities"
   },
   "typecheck": {
     "exitCode": 0,
@@ -14,5 +14,9 @@
   "build": {
     "exitCode": 0,
     "summary": "tsc -b && vite build && tsc -p tsconfig.server.json succeeded (dist/ + dist-server/)"
+  },
+  "productionSmokeCheck": {
+    "exitCode": 0,
+    "summary": "node dist-server/server/index.js returned HTTP 200 on / and {\"status\":\"ok\",\"simulationOnly\":true} on /api/health"
   }
 }
